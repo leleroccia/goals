@@ -1,10 +1,10 @@
-/* Rende l'app disponibile offline. Quando modifichi un file, cambia VERSION qui e APP_VERSION in app.js:
-   all'apertura successiva l'app mostra "È pronta una nuova versione". */
-const VERSION = '1.0.0';
-const PREFIX = 'goal-2027-';
+/* Makes the app work offline. When you change a file, bump VERSION here and APP_VERSION in app.js:
+   the next time it opens, the app shows "A new version is ready". */
+const VERSION = '1.1.0';
+const PREFIX = 'goals-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = ['./', 'style.css', 'core.js', 'app.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon.svg'];
-/* Safari rifiuta, per le pagine, risposte arrivate dopo un redirect: si salvano "pulite" */
+/* For pages, Safari rejects responses that came through a redirect: store them "clean" */
 const clean = async (r) => (r.redirected ? new Response(await r.blob(), { status: r.status, headers: r.headers }) : r);
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE);

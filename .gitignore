@@ -1,4 +1,5 @@
-# Dati personali: i file esportati dall'app non devono finire online
+# Personal data: files exported from the app must never go online
+goals-backup-*.json
 goal-2027-backup-*.json
 goal-2027-dati-*.json
 node_modules/

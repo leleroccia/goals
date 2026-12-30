@@ -1,41 +1,42 @@
-# Goal 2027
+# Goals
 
-Web app gratuita per seguire abitudini, studio e scadenze del 2027. Funziona su iPhone e computer, anche senza connessione. Non serve un account e i dati restano sul tuo dispositivo.
+A free web app to track habits, study sessions and deadlines. It works on iPhone and computers, even offline. No account needed, and your data stays on your device. Available in English and Italian.
 
-**[Apri Goal 2027](https://leleroccia.github.io/goal-2027/)**
+**[Open Goals](https://leleroccia.github.io/goals/)**
 
-## Installarla su iPhone
+## Install it on iPhone
 
-1. Apri il link in **Safari**.
-2. Tocca **Condividi**, poi **Aggiungi alla schermata Home**.
-3. Da qui in poi aprila sempre dall'icona: quello che segni in Safari non passa all'app installata.
+1. Open the link in **Safari**.
+2. Tap **Share**, then **Add to Home Screen**.
+3. From then on, always open it from its icon: what you mark in Safari doesn't carry over to the installed app.
 
-## Come si usa
+## How it works
 
-- **Tocca un cerchio** per segnare. Al massimo del giorno, un altro tocco lo svuota.
-- **Tienilo premuto** per la versione minima (sul computer, tasto destro).
-- **Tocca il nome** per calendario, serie, pausa, giorno non previsto e modifica.
-- **+** aggiunge un'abitudine o una scadenza.
-- La serie si interrompe solo dopo **due salti di fila**. Il giorno cambia alle 3 di notte.
-- In **Revisione** trovi le 5 domande della domenica, con i numeri della settimana.
+- **Tap a circle** to mark it. Once the day is full, another tap clears it.
+- **Hold it** for the minimum version (right click on a computer).
+- **Tap the name** for calendar, streaks, pauses, unplanned days and editing.
+- **+** adds a habit or a deadline.
+- A streak ends only after **two misses in a row**. The day changes at 3 am.
+- **Review** has five questions for Sunday, next to the week's numbers.
+- Change the language in **Settings → Language**.
 
-## Backup e altri dispositivi
+## Backup and other devices
 
-I dati non passano da soli da un dispositivo all'altro. Per portarli:
+Data doesn't move between devices by itself. To move it:
 
-1. **Impostazioni → Esporta backup** e salva il file, per esempio su iCloud Drive.
-2. Sull'altro dispositivo **Impostazioni → Importa backup → Unisci**.
+1. **Settings → Export backup**, then save the file, for example to iCloud Drive.
+2. On the other device, **Settings → Import backup → Merge**.
 
-Unendo, di ogni voce resta la modifica più recente. L'app salva anche una copia automatica al giorno, ma solo sul dispositivo: se la elimini, recuperi i dati solo da un backup esportato.
+When merging, the latest edit of each item wins. The app also saves an automatic copy every day, but only on the device: if you delete the app, only an exported backup can bring your data back.
 
-## Per chi vuole modificarla
+## For developers
 
-Pagina statica, senza librerie e senza niente da compilare.
+A static page, with no libraries and no build step.
 
-| File | Cosa fa |
+| File | What it does |
 |---|---|
-| `core.js` | Date, serie, pause, controllo e unione dei backup |
-| `app.js`, `style.css`, `index.html` | Interfaccia |
-| `sw.js` | Uso offline e aggiornamenti: a ogni modifica cambia `VERSION` qui e `APP_VERSION` in `app.js` |
+| `core.js` | Dates, streaks, pauses, backup validation and merging |
+| `app.js`, `style.css`, `index.html` | User interface |
+| `sw.js` | Offline use and updates: with every change, bump `VERSION` here and `APP_VERSION` in `app.js` |
 
-Prove: `node --test`.
+Tests: `node --test`.
