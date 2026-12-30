@@ -1,0 +1,6 @@
+# Dati personali: i file esportati dall'app non devono finire online
+goal-2027-backup-*.json
+goal-2027-dati-*.json
+node_modules/
+.DS_Store
+Thumbs.db
