@@ -1,6 +1,6 @@
 /* Makes the app work offline. When you change a file, bump VERSION here and APP_VERSION in app.js:
    the next time it opens, the app shows "A new version is ready". */
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const PREFIX = 'goals-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = ['./', 'style.css', 'core.js', 'app.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon.svg'];

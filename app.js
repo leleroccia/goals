@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const C = window.Core;
-const APP_VERSION = '1.1.0'; /* same as VERSION in sw.js */
+const APP_VERSION = '1.1.1'; /* same as VERSION in sw.js */
 /* The keys keep the first name of the app, so data saved before the rename is still found */
 const KEY = 'goal-2027-v1', KEY_LANG = KEY + '-lingua', KEY_COPIES = KEY + '-copie', KEY_EXPORT = KEY + '-ultimo-backup', KEY_HELLO = KEY + '-benvenuto';
 const EXPORT_DAYS = 7;
