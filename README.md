@@ -14,6 +14,7 @@ A free web app to track habits, study sessions and deadlines. It works on iPhone
 
 - **Tap a circle** to mark it. Once the day is full, another tap clears it.
 - **Hold it** for the minimum version (right click on a computer).
+- **Today** keeps daily and weekly goals apart, each with its exact target, such as "50-minute blocks".
 - **Tap the name** for calendar, streaks, pauses, unplanned days and editing.
 - **+** adds a habit or a deadline.
 - A streak ends only after **two misses in a row**. The day changes at 3 am.

@@ -25,12 +25,12 @@ function today(now) {
 /* Texts of the starting habits in both languages. The Italian ones are the stored values;
    until the user edits them, `text` shows them in the chosen language. */
 const TEXTS = {
-  studio: { it: { name: 'Studio', unit: 'blocchi', note: 'Blocchi da 50 minuti, con il telefono in un’altra stanza.' }, en: { name: 'Study', unit: 'blocks', note: '50-minute blocks, with your phone in another room.' } },
-  sonno: { it: { name: 'Sonno', note: 'Almeno 7 ore. Guarda il dato dell’Apple Watch.' }, en: { name: 'Sleep', note: 'At least 7 hours. Check your Apple Watch.' } },
-  orario: { it: { name: 'Orario a letto', unit: 'sere', note: 'Entro le 22:45 con università, entro le 23:45 senza.' }, en: { name: 'Bedtime', unit: 'nights', note: 'By 22:45 before a university day, by 23:45 otherwise.' } },
-  allenamenti: { it: { name: 'Allenamenti', minText: '20 minuti a casa', note: 'Due di calcio e una sessione extra da 30–60 minuti.' }, en: { name: 'Workouts', minText: '20 minutes at home', note: 'Two football sessions and one extra session of 30–60 minutes.' } },
-  pasti: { it: { name: 'Pasto equilibrato', note: 'Una fonte di proteine, una verdura e un carboidrato.' }, en: { name: 'Balanced meal', note: 'One protein, one vegetable and one carb.' } },
-  ricerca: { it: { name: 'Ricerca', unit: 'blocchi', note: 'Blocchi da 4 ore. A pieno regime da marzo.' }, en: { name: 'Research', unit: 'blocks', note: '4-hour blocks. Full speed from March.' } }
+  studio: { it: { name: 'Studio', goal: 'Blocchi da 50 minuti', unit: 'blocchi', note: 'Blocchi da 50 minuti, con il telefono in un’altra stanza.' }, en: { name: 'Study', goal: '50-minute blocks', unit: 'blocks', note: '50-minute blocks, with your phone in another room.' } },
+  sonno: { it: { name: 'Sonno', goal: 'Almeno 7 ore', note: 'Almeno 7 ore. Guarda il dato dell’Apple Watch.' }, en: { name: 'Sleep', goal: 'At least 7 hours', note: 'At least 7 hours. Check your Apple Watch.' } },
+  orario: { it: { name: 'Orario a letto', goal: 'Entro le 22:45 con università, 23:45 senza', unit: 'sere', note: 'Entro le 22:45 con università, entro le 23:45 senza.' }, en: { name: 'Bedtime', goal: 'By 22:45 before university, 23:45 otherwise', unit: 'nights', note: 'By 22:45 before a university day, by 23:45 otherwise.' } },
+  allenamenti: { it: { name: 'Allenamenti', goal: '2 calcio + 1 extra da 30–60 min', minText: '20 minuti a casa', note: 'Due di calcio e una sessione extra da 30–60 minuti.' }, en: { name: 'Workouts', goal: '2 football + 1 extra of 30–60 min', minText: '20 minutes at home', note: 'Two football sessions and one extra session of 30–60 minutes.' } },
+  pasti: { it: { name: 'Pasto equilibrato', goal: 'Proteine, verdura e carboidrato', note: 'Una fonte di proteine, una verdura e un carboidrato.' }, en: { name: 'Balanced meal', goal: 'Protein, vegetable and carb', note: 'One protein, one vegetable and one carb.' } },
+  ricerca: { it: { name: 'Ricerca', goal: 'Blocchi da 4 ore', unit: 'blocchi', note: 'Blocchi da 4 ore. A pieno regime da marzo.' }, en: { name: 'Research', goal: '4-hour blocks', unit: 'blocks', note: '4-hour blocks. Full speed from March.' } }
 };
 function text(h, field, lang) {
   const t = own(TEXTS, h.id), v = h[field];
@@ -39,7 +39,7 @@ function text(h, field, lang) {
 }
 
 function defaults(day) {
-  const h = (o, i) => ({ name: '', unit: '', min: 0, minText: '', note: '', perDay: 1, pauses: [], created: day, order: i, u: 0, ...TEXTS[o.id].it, ...o });
+  const h = (o, i) => ({ name: '', goal: '', unit: '', min: 0, minText: '', note: '', perDay: 1, pauses: [], created: day, order: i, u: 0, ...TEXTS[o.id].it, ...o });
   return {
     v: VERSION,
     habits: [
@@ -139,7 +139,8 @@ function clean(raw) {
   raw.habits.forEach((h, i) => {
     if (!h || !okId(h.id) || out.habits.some((x) => x.id === h.id)) return;
     out.habits.push({
-      id: h.id, name: str(h.name, 40) || '–', icon: str(h.icon, 20), color: COLORS.includes(h.color) ? h.color : 'blu',
+      id: h.id, name: str(h.name, 40) || '–',
+      goal: str(h.goal === undefined && own(TEXTS, h.id) ? TEXTS[h.id].it.goal : h.goal, 80), /* data saved before 1.2.0 has no goal */ icon: str(h.icon, 20), color: COLORS.includes(h.color) ? h.color : 'blu',
       period: h.period === 'week' ? 'week' : 'day', target: int(h.target, 1, 50, 1), perDay: int(h.perDay, 1, 50, 1), unit: str(h.unit, 20),
       min: int(h.min, 0, 50, 0), minText: str(h.minText, 80), note: str(h.note, 300),
       pauses: (Array.isArray(h.pauses) ? h.pauses : []).filter((p) => p && isDate(p.from) && (p.to === null || isDate(p.to))).map((p) => ({ from: p.from, to: p.to })),

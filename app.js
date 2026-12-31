@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const C = window.Core;
-const APP_VERSION = '1.1.1'; /* same as VERSION in sw.js */
+const APP_VERSION = '1.2.0'; /* same as VERSION in sw.js */
 /* The keys keep the first name of the app, so data saved before the rename is still found */
 const KEY = 'goal-2027-v1', KEY_LANG = KEY + '-lingua', KEY_COPIES = KEY + '-copie', KEY_EXPORT = KEY + '-ultimo-backup', KEY_HELLO = KEY + '-benvenuto';
 const EXPORT_DAYS = 7;
@@ -117,6 +117,13 @@ function ringSvg(f, w, segs) {
 const habits = () => C.active(state.habits);
 const H = (id) => state.habits.find((h) => h.id === id && !h.del);
 const streakText = (n, h) => (h.period === 'week' ? num(n, 'settimana', 'settimane', 'week', 'weeks') : num(n, 'giorno', 'giorni', 'day', 'days'));
+/* Daily and weekly goals always in two separate groups */
+function byPeriod(list, row, cls, dayNote, weekNote) {
+  return [['day', tr('Ogni giorno', 'Every day'), dayNote], ['week', tr('Ogni settimana', 'Every week'), weekNote]].map(([k, title, note]) => {
+    const xs = list.filter((h) => h.period === k);
+    return xs.length ? `<section class="group"><div class="gh"><h2>${title}</h2>${note ? `<span>${note}</span>` : ''}</div><div class="${cls}">${xs.map(row).join('')}</div></section>` : '';
+  }).join('');
+}
 function progress(h, d) {
   const c = h.period === 'week' ? C.weekCount(state, h, C.monday(d)) : C.count(C.entry(state, h.id, d));
   return { c, f: c / h.target };
@@ -161,15 +168,22 @@ function vOggi() {
     return `<button data-a="day" data-v="${d}" ${d > day ? 'disabled' : ''} ${d === sel ? 'aria-current="date"' : ''} aria-label="${esc(long(d))}"><span>${weekdays()[i]}</span><span class="n c-blu" style="${d === sel ? '' : 'color:var(--ink)'}"><span style="color:var(--blu);position:absolute;inset:0">${d > day ? '' : ringSvg(f, 7)}</span><span style="position:relative">${+d.slice(8)}</span></span></button>`;
   }).join('') + '</div>';
 
-  o += list.length ? '<div class="grid">' + list.map((h) => {
-    const p = progress(h, sel), st = C.dayStatus(state, h, sel), sk = C.streak(state, h, day);
-    const week = h.period === 'week', full = p.c >= h.target;
-    const cnt = h.target > 1 || week ? `${p.c} ${tr('di', 'of')} ${h.target}${h.unit ? ' ' + tx(h, 'unit') : week ? tr(' in settimana', ' this week') : ''}` : '';
-    const info = st === 'skip' ? (C.isPaused(h, sel) ? tr('In pausa', 'Paused') : tr('Non previsto', 'Not planned')) : cnt || (st === 'min' ? tr('Versione minima', 'Minimum version') : st === 'done' ? tr('Fatto', 'Done') : tr('Da fare', 'To do'));
-    const line2 = sel === day && sk.risk ? `<span class="info risk">${tr('Non saltare due volte di fila', 'Don’t skip twice in a row')}</span>` : sk.n > 0 ? `<span class="info">${tr('Serie', 'Streak')}: ${streakText(sk.n, h)}</span>` : '';
-    return `<div class="habit c-${h.color}"><button class="ring ${st}" data-a="tap" data-hold="${esc(h.id)}" data-id="${esc(h.id)}" aria-label="${esc(tx(h, 'name'))}, ${esc(info)}. ${tr('Tocca per segnare', 'Tap to mark')}">${ringSvg(p.f, 6, h.target)}<span class="disc">${icon(h.icon)}</span></button>
-      <button class="label" data-a="habit" data-id="${esc(h.id)}" aria-label="${tr('Dettagli di', 'Details of')} ${esc(tx(h, 'name'))}"><span class="name">${esc(tx(h, 'name'))}</span><span class="info">${esc(info)}${week && full ? ' ✓' : ''}</span>${line2}</button></div>`;
-  }).join('') + '</div>' : `<p class="empty">${tr('Nessuna abitudine. Tocca + per aggiungerne una.', 'No habits yet. Tap + to add one.')}</p>`;
+  const row = (h) => {
+    const p = progress(h, sel), st = C.dayStatus(state, h, sel), sk = C.streak(state, h, day), name = esc(tx(h, 'name'));
+    const off = st === 'skip' ? (C.isPaused(h, sel) ? tr('In pausa', 'Paused') : tr('Non previsto', 'Not planned')) : '';
+    const word = st === 'min' ? tr('Minimo', 'Minimum') : st === 'done' ? tr('Fatto', 'Done') : tr('Da fare', 'To do');
+    const counted = h.target > 1 || h.period === 'week', unit = tx(h, 'unit') || tr('volte', 'times');
+    const right = off ? `<span class="side"><small>${off}</small></span>` : counted ? `<span class="side"><b>${p.c}/${h.target}</b><small>${esc(unit)}</small></span>` : `<span class="side"><small>${word}</small></span>`;
+    const line = sel === day && sk.risk ? `<span class="info risk">${tr('Non saltare due volte di fila', 'Don’t skip twice in a row')}</span>` : sk.n > 0 ? `<span class="info">${tr('Serie', 'Streak')}: ${streakText(sk.n, h)}</span>` : '';
+    return `<div class="habit c-${h.color}"><button class="ring ${st}" data-a="tap" data-hold="${esc(h.id)}" data-id="${esc(h.id)}" aria-label="${name}, ${off || (counted ? `${p.c} ${tr('di', 'of')} ${h.target} ${esc(unit)}` : word)}. ${tr('Tocca per segnare', 'Tap to mark')}">${ringSvg(p.f, 7, h.target)}<span class="disc">${icon(h.icon)}</span></button>
+      <button class="label" data-a="habit" data-id="${esc(h.id)}" aria-label="${tr('Dettagli di', 'Details of')} ${name}"><span class="txt"><span class="name">${name}</span>${h.goal ? `<span class="goal">${esc(tx(h, 'goal'))}</span>` : ''}${line}</span>${right}</button></div>`;
+  };
+  const full = (xs) => xs.filter((h) => C.dayStatus(state, h, sel) !== 'skip' && progress(h, sel).f >= 1).length;
+  const planned = daily.filter((h) => C.dayStatus(state, h, sel) !== 'skip').length, left = C.diff(day, C.add(mon, 6)) + 1;
+  o += byPeriod(list, (h) => row(h), 'list',
+    planned ? tr(`${full(daily)} di ${planned} completati`, `${full(daily)} of ${planned} complete`) : '',
+    mon === C.monday(day) ? (left === 1 ? tr('Ultimo giorno', 'Last day') : tr(`${left} giorni rimasti`, `${left} days left`)) : `${short(mon)} – ${short(C.add(mon, 6))}`);
+  if (!list.length) o += `<p class="empty">${tr('Nessuna abitudine. Tocca + per aggiungerne una.', 'No habits yet. Tap + to add one.')}</p>`;
 
   const next = deadlines().filter((x) => !x.done).slice(0, 3);
   if (next.length) o += `<section class="sec"><h2>${tr('Prossime scadenze', 'Next deadlines')}</h2><div class="card">${next.map(deadRow).join('')}</div></section>`;
@@ -195,10 +209,10 @@ function vRevisione() {
   const cur = C.monday(day), end = C.add(revWeek, 6), rv = state.reviews[revWeek] || { a: [] }, hs = hints(revWeek);
   let o = head(tr('Revisione', 'Review'), tr('Ogni domenica, 15 minuti', 'Every Sunday, 15 minutes'));
   o += `<div class="weeknav"><button class="round" data-a="rev" data-v="-7" aria-label="${tr('Settimana precedente', 'Previous week')}">${svg(UI.sx)}</button><span>${short(revWeek)} – ${short(end)}</span><button class="round" data-a="rev" data-v="7" aria-label="${tr('Settimana successiva', 'Next week')}" ${revWeek >= cur ? 'disabled' : ''}>${svg(UI.dx)}</button></div>`;
-  o += '<div class="card">' + (habits().map((h) => {
+  o += byPeriod(habits(), (h) => {
     const n = h.period === 'week' ? C.weekCount(state, h, revWeek) : Array.from({ length: 7 }, (_, i) => C.dayStatus(state, h, C.add(revWeek, i))).filter((s) => s === 'done' || s === 'min').length;
-    return `<button class="row c-${h.color}" data-a="habit" data-id="${esc(h.id)}"><span class="badge">${icon(h.icon)}</span><span class="t"><b>${esc(tx(h, 'name'))}</b><span class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${C.dayStatus(state, h, C.add(revWeek, i))}"></i>`).join('')}</span></span><span class="big">${n}/${h.period === 'week' ? h.target : 7}<small>${h.period === 'week' ? esc(tx(h, 'unit') || tr('volte', 'times')) : tr('giorni', 'days')}</small></span></button>`;
-  }).join('') || `<p class="empty">${tr('Nessuna abitudine.', 'No habits.')}</p>`) + `</div><p class="foot">${tr('Colore pieno: fatto. Colore scuro: versione minima. Cerchio vuoto: pausa o non previsto.', 'Bright: done. Dark: minimum version. Empty circle: paused or not planned.')}</p>`;
+    return `<button class="row c-${h.color}" data-a="habit" data-id="${esc(h.id)}"><span class="badge">${icon(h.icon)}</span><span class="t"><b>${esc(tx(h, 'name'))}</b>${h.goal ? `<span>${esc(tx(h, 'goal'))}</span>` : ''}<span class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${C.dayStatus(state, h, C.add(revWeek, i))}"></i>`).join('')}</span></span><span class="big">${n}/${h.period === 'week' ? h.target : 7}<small>${h.period === 'week' ? esc(tx(h, 'unit') || tr('volte', 'times')) : tr('giorni', 'days')}</small></span></button>`;
+  }, 'card') + `<p class="foot">${tr('Colore pieno: fatto. Colore scuro: versione minima. Cerchio vuoto: pausa o non previsto.', 'Bright: done. Dark: minimum version. Empty circle: paused or not planned.')}</p>`;
   o += `<section class="sec"><h2>${tr('Le 5 domande', 'The 5 questions')}</h2><div class="card">` + questions().map((q, i) => `<div class="q"><label for="q${i}">${q}</label>${hs[i] ? `<p class="hint">${esc(hs[i])}</p>` : ''}<textarea id="q${i}" data-q="${i}" maxlength="2000">${esc(rv.a[i] || '')}</textarea></div>`).join('') + `</div><p class="foot">${tr('Le risposte si salvano mentre scrivi.', 'Answers are saved as you type.')}</p></section>`;
   o += `<div class="btns"><button class="btn main wide" data-a="export">${tr('Esporta backup', 'Export backup')}</button></div>`;
   return o;
@@ -225,7 +239,7 @@ function sHabit(id) {
   const m0 = sel.slice(0, 8) + '01', next = C.add(m0, 32).slice(0, 8) + '01', lead = C.diff(C.monday(m0), m0);
   let cal = [...weekdays()].map((x) => `<span>${x}</span>`).join('') + '<b></b>'.repeat(lead);
   for (let d = m0; d < next; d = C.add(d, 1)) cal += `<i class="${C.dayStatus(state, h, d)} ${d > day ? 'off' : ''} ${d === sel ? 'now' : ''}">${+d.slice(8)}</i>`;
-  open(tx(h, 'name'), `<div class="c-${h.color}">${h.note ? `<p class="sub">${esc(tx(h, 'note'))}</p>` : ''}${h.minText || (h.min && h.min < h.target) ? `<p class="sub">${tr('Versione minima', 'Minimum version')}: ${esc(tx(h, 'minText') || `${h.min} ${tr('di', 'of')} ${h.target} ${tx(h, 'unit')}`)}</p>` : ''}
+  open(tx(h, 'name'), `<div class="c-${h.color}">${h.goal ? `<p style="font-weight:600">${esc(tx(h, 'goal'))}</p>` : ''}${h.note ? `<p class="sub">${esc(tx(h, 'note'))}</p>` : ''}${h.minText || (h.min && h.min < h.target) ? `<p class="sub">${tr('Versione minima', 'Minimum version')}: ${esc(tx(h, 'minText') || `${h.min} ${tr('di', 'of')} ${h.target} ${tx(h, 'unit')}`)}</p>` : ''}
     <div class="stats"><div><b>${sk.n}</b><span>${tr('serie ora', 'current streak')}</span></div><div><b>${sk.best}</b><span>${tr('serie migliore', 'best streak')}</span></div><div><b>${sk.tot ? Math.round(sk.ok / sk.tot * 100) + '%' : '–'}</b><span>${h.period === 'week' ? tr('settimane riuscite', 'weeks kept') : tr('giorni riusciti', 'days kept')}</span></div></div>
     <h3 style="margin:18px 0 10px">${cap(fmt(sel, { month: 'long', year: 'numeric' }))}</h3><div class="cal">${cal}</div>
     <h3 style="margin:22px 0 10px">${esc(long(sel))}</h3><div class="card">
@@ -238,10 +252,11 @@ function sHabit(id) {
 }
 const field = (l, inner) => `<label class="f"><span>${l}</span>${inner}</label>`;
 function sHabitForm(id) {
-  const h = id ? H(id) : { name: '', icon: 'stella', color: C.COLORS[habits().length % 8], period: 'day', target: 1, perDay: 1, unit: '', min: 0, minText: '', note: '' };
+  const h = id ? H(id) : { name: '', goal: '', icon: 'stella', color: C.COLORS[habits().length % 8], period: 'day', target: 1, perDay: 1, unit: '', min: 0, minText: '', note: '' };
   if (!h) return;
   open(id ? tr('Modifica abitudine', 'Edit habit') : tr('Nuova abitudine', 'New habit'), `<form data-form="habit" data-id="${esc(id || '')}">
     ${field(tr('Nome', 'Name'), `<input type="text" name="name" required maxlength="40" value="${esc(tx(h, 'name'))}" autocomplete="off">`)}
+    ${field(tr('Obiettivo preciso (si legge in Oggi)', 'Exact goal (shown in Today)'), `<input type="text" name="goal" maxlength="80" placeholder="${tr('Blocchi da 50 minuti', '50-minute blocks')}" value="${esc(tx(h, 'goal'))}" autocomplete="off">`)}
     <fieldset class="f"><legend>${tr('Quando', 'When')}</legend><div class="seg">${[['day', tr('Ogni giorno', 'Every day')], ['week', tr('Ogni settimana', 'Every week')]].map(([v, l]) => `<label><input type="radio" name="period" value="${v}" ${h.period === v ? 'checked' : ''}>${l}</label>`).join('')}</div></fieldset>
     <div class="two">${field(tr('Quante volte', 'How many times'), `<input type="number" name="target" min="1" max="50" required inputmode="numeric" value="${h.target}">`)}${field(tr('Unità (facoltativa)', 'Unit (optional)'), `<input type="text" name="unit" maxlength="20" placeholder="${tr('blocchi, sere…', 'blocks, nights…')}" value="${esc(tx(h, 'unit'))}">`)}</div>
     <div class="only-week">${field(tr('Massimo al giorno', 'Maximum per day'), `<input type="number" name="perDay" min="1" max="50" required inputmode="numeric" value="${h.perDay}">`)}</div>
@@ -270,7 +285,7 @@ function sSettings() {
       <button class="row act" data-a="copy">${tr('Copia backup come testo', 'Copy backup as text')}</button><button class="row act" data-a="paste">${tr('Incolla backup', 'Paste backup')}</button>
       ${copies().length ? `<button class="row act" data-a="copies">${tr('Copie automatiche', 'Automatic copies')}</button>` : ''}</div>
     <p class="foot">${exportText()} ${tr('Per passare i dati a un altro dispositivo, esporta qui, importa di là e scegli Unisci. L’app tiene anche una copia al giorno, ma solo su questo dispositivo.', 'To move your data to another device, export here, import there and choose Merge. The app also keeps one copy a day, but only on this device.')}</p>
-    <h3 style="margin:24px 0 10px">${tr('Abitudini', 'Habits')}</h3><div class="card">${hs.map((h, i) => `<div class="row c-${h.color}"><span class="badge">${icon(h.icon)}</span><button class="t" data-a="h-edit" data-id="${esc(h.id)}" style="text-align:left"><b>${esc(tx(h, 'name'))}</b>${C.isPaused(h, day) ? `<span>${tr('In pausa', 'Paused')}</span>` : ''}</button>${i ? `<button class="round" data-a="h-up" data-id="${esc(h.id)}" aria-label="${tr('Sposta su', 'Move up')} ${esc(tx(h, 'name'))}">${svg(UI.su)}</button>` : ''}</div>`).join('')}<button class="row act" data-a="h-new">${tr('Aggiungi abitudine', 'Add habit')}</button></div>
+    <h3 style="margin:24px 0 10px">${tr('Abitudini', 'Habits')}</h3>${byPeriod(hs, (h, i) => `<div class="row c-${h.color}"><span class="badge">${icon(h.icon)}</span><button class="t" data-a="h-edit" data-id="${esc(h.id)}" style="text-align:left"><b>${esc(tx(h, 'name'))}</b>${C.isPaused(h, day) ? `<span>${tr('In pausa', 'Paused')}</span>` : ''}</button>${i ? `<button class="round" data-a="h-up" data-id="${esc(h.id)}" aria-label="${tr('Sposta su', 'Move up')} ${esc(tx(h, 'name'))}">${svg(UI.su)}</button>` : ''}</div>`, 'card')}<div class="btns"><button class="btn wide" data-a="h-new">${tr('Aggiungi abitudine', 'Add habit')}</button></div>
     <div class="btns"><button class="btn wide" data-a="pause-all" data-v="${all ? 'off' : 'on'}">${all ? tr('Riprendi tutte le abitudini', 'Resume all habits') : tr('Metti tutto in pausa', 'Pause everything')}</button></div>
     <p class="foot">${tr('In pausa le serie restano ferme: utile per malattia, viaggi o sessione d’esame. Il giorno cambia alle 3 di notte.', 'While paused, streaks stay as they are: useful when you’re ill, travelling or in exam season. The day changes at 3 am.')}</p>
     <p class="foot">Goals, ${tr('versione', 'version')} ${APP_VERSION}</p>`);
@@ -327,7 +342,7 @@ const A = {
   'd-skip'(el) { const h = H(el.dataset.id), e = C.entry(state, h.id, sel); change('', () => C.setEntry(state, h.id, sel, { n: e.n, m: e.m, s: !e.s })); sHabit(h.id); },
   'h-pause'(el) { const h = H(el.dataset.id); change('', () => (C.isPaused(h, day) ? C.resume(h, day) : C.pause(h, day))); sHabit(h.id); },
   'h-del'(el) { if (!confirmTap(el, tr('Tocca ancora per rimuovere', 'Tap again to remove'))) return; const h = H(el.dataset.id); close(); change(`${tx(h, 'name')}: ${tr('rimossa.', 'removed.')}`, () => { h.del = 1; h.u = Date.now(); }); },
-  'h-up'(el) { const hs = habits(), i = hs.findIndex((h) => h.id === el.dataset.id); if (i < 1) return; const now = Date.now(); [hs[i - 1], hs[i]] = [hs[i], hs[i - 1]]; hs.forEach((h, k) => { if (h.order !== k) { h.order = k; h.u = now; } }); save(); render(); const y = sheet.scrollTop; sSettings(); sheet.scrollTop = y; },
+  'h-up'(el) { const hs = habits(), i = hs.findIndex((h) => h.id === el.dataset.id), j = hs.findLastIndex((h, k) => k < i && h.period === hs[i].period); if (j < 0) return; const now = Date.now(); [hs[j], hs[i]] = [hs[i], hs[j]]; hs.forEach((h, k) => { if (h.order !== k) { h.order = k; h.u = now; } }); save(); render(); const y = sheet.scrollTop; sSettings(); sheet.scrollTop = y; },
   'pause-all'(el) { const on = el.dataset.v === 'on'; close(); change(on ? tr('Tutto in pausa.', 'Everything is paused.') : tr('Si riparte.', 'Back on track.'), () => habits().forEach((h) => { if (on) C.pause(h, day); else if (C.isPaused(h, day)) C.resume(h, day); })); },
   'dl-done'(el) { const x = find(el.dataset.id); change(x.done ? tr('Riaperta.', 'Reopened.') : tr('Fatto!', 'Done!'), () => { x.done = x.done ? null : day; x.u = Date.now(); }); },
   'dl-del'(el) { if (!confirmTap(el, tr('Tocca ancora per eliminare', 'Tap again to delete'))) return; const x = find(el.dataset.id); close(); change(tr('Scadenza eliminata.', 'Deadline deleted.'), () => { x.del = 1; x.u = Date.now(); }); },
@@ -349,7 +364,7 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.form === 'paste') return offer(txt('text'));
   if (f.dataset.form === 'habit') {
     if (!txt('name')) return;
-    const o = { name: txt('name'), period: v.get('period'), target: Math.max(1, int('target')), perDay: Math.max(1, int('perDay')), unit: txt('unit'), min: int('min'), minText: txt('minText'), note: txt('note'), icon: v.get('icon') || 'stella', color: v.get('color') || 'blu', u: Date.now() };
+    const o = { name: txt('name'), goal: txt('goal'), period: v.get('period'), target: Math.max(1, int('target')), perDay: Math.max(1, int('perDay')), unit: txt('unit'), min: int('min'), minText: txt('minText'), note: txt('note'), icon: v.get('icon') || 'stella', color: v.get('color') || 'blu', u: Date.now() };
     close(); change(id ? tr('Abitudine modificata.', 'Habit updated.') : tr('Abitudine aggiunta.', 'Habit added.'), () => { if (id) Object.assign(H(id), o); else state.habits.push({ id: uid(), pauses: [], created: day, order: Math.max(-1, ...state.habits.map((h) => h.order)) + 1, ...o }); });
   } else {
     if (!txt('title') || !C.isDate(v.get('date'))) return;

@@ -82,3 +82,10 @@ test('starting habits are shown in the chosen language, edited texts stay as wri
 test('backups made before the rename are still accepted', () => {
   assert.equal(C.clean({ app: 'goal-2027', ...mk().s }).habits.length, 6);
 });
+test('data saved before 1.2.0 gets the exact goals; edited or emptied goals stay', () => {
+  const { s } = mk(); s.habits.forEach((x) => delete x.goal); s.habits[1].goal = '';
+  s.habits.push({ id: 'mine', name: 'Mine', period: 'day', target: 1 });
+  const c = C.clean(s);
+  assert.equal(c.habits[0].goal, 'Blocchi da 50 minuti'); assert.equal(C.text(c.habits[0], 'goal', 'en'), '50-minute blocks');
+  assert.equal(c.habits[1].goal, ''); assert.equal(c.habits[6].goal, '');
+});
